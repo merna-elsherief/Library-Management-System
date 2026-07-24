@@ -1,183 +1,70 @@
-# Library Management System
+# 📚 Library Management System API
 
-A Spring Boot REST API for managing a library system including books, authors, categories, publishers, members, borrowing operations, authentication and auditing.
-
----
-
-## Technologies
-
-- Java 17
-- Spring Boot 3
-- Spring Data JPA
-- Hibernate
-- PostgreSQL
-- Spring Security
-- JWT Authentication
-- MapStruct
-- Lombok
-- Maven
-- Swagger OpenAPI
+A Spring Boot RESTful API for managing library operations including authentication, inventory management, borrowing workflows, and audit logging.
 
 ---
 
-## Features
+## 🛠️ Tech Stack & Tools
 
-### Authentication & Authorization
-- User registration
-- User login
-- JWT based authentication
-- Role-based authorization
-
-Available roles:
-- ADMIN (Full Access & User Management)
-- LIBRARIAN (Manage Books, Members & Borrowing)
-- STAFF (View & Basic Operations)
+- **Core Framework:** Java 17, Spring Boot 3
+- **Database & ORM:** PostgreSQL, Spring Data JPA, Hibernate
+- **Security & Auth:** Spring Security, JWT (JSON Web Tokens)
+- **DTO Mapping & Code Generation:** MapStruct, Lombok
+- **Build Tool:** Maven
+- **Documentation & Testing:** Swagger OpenAPI, Postman
 
 ---
 
-### Book Management
-- Create books
-- Update books
-- Retrieve books
-- Delete books using Soft Delete
+## ✨ Key Features
+
+### 🔒 1. Authentication & Authorization
+- User Registration with predefined system roles.
+- Secure Login returning JWT tokens.
+- **Role-Based Access Control (RBAC):**
+    - `ADMIN`: Full system control & administrative access.
+    - `LIBRARIAN`: Manages inventory, members, and borrowing operations.
+    - `STAFF`: View-only and basic operational actions.
 
 ---
 
-### Book Copy Management
-Manage physical copies of books.
-Copy statuses:
-- AVAILABLE
-- BORROWED
-- LOST
-- DAMAGED
+### 📖 2. Inventory & Domain Management
+- **Book Management:** CRUD operations with Soft Delete support where applicable.
+- **Book Copy Tracking:** Tracks individual physical copies by status (`AVAILABLE`, `BORROWED`, `LOST`, `DAMAGED`).
+- **Metadata Entities:** Complete CRUD for Authors, Categories, and Publishers.
+- **Member Management:** Comprehensive library member profiles.
 
 ---
 
-### Author Management
-- Create authors
-- Update authors
-- Retrieve authors
-- Delete authors
+### 🔄 3. Borrowing System
+Handles complete lifecycle of borrowing and returning books with custom business rules:
+- Prevents borrowing unavailable or damaged copies.
+- Updates copy status to `BORROWED` or back to `AVAILABLE` upon return.
+- Rejects duplicate returns via custom business exceptions.
+- Tracks historical records per member.
 
 ---
 
-### Category Management
-- Create categories
-- Update categories
-- Retrieve categories
-- Delete categories
+### 📝 4. Audit Logging
+Automated tracking for administrative transparency:
+- Logs user action types (`CREATE`, `UPDATE`, `DELETE`).
+- Stores target entity names and entity IDs.
+- Keeps exact timestamps and operational details.
 
 ---
 
-### Publisher Management
-- Create publishers
-- Update publishers
-- Retrieve publishers
-- Delete publishers
+## 🏗️ Architecture & Best Practices
+
+The system is built following a clean Layered Architecture:
+
+Presentation Layer (Controller) ➔ Business Logic Layer (Service) ➔ Persistence Layer (Repository) ➔ PostgreSQL Database
+
+- **SOLID Principles:** High cohesion and loose coupling.
+- **DTO Pattern:** Clean separation between database entities and API payload specs.
+- **Global Exception Handling:** Standardized error responses across all controllers.
 
 ---
 
-### Member Management
-- Create members
-- Update member information
-- Retrieve members
-- Delete members
-
----
-
-### Borrowing System
-Manage book borrowing operations.
-Borrow statuses:
-- BORROWED
-- RETURNED
-- OVERDUE
-
-Features:
-- Borrow books (Validates copy availability)
-- Return books
-- Track member borrowing history
-
----
-
-### Audit Logging
-The system automatically stores audit records containing:
-- User who performed the action
-- Action type (CREATE, UPDATE, DELETE)
-- Entity name & Entity ID
-- Timestamp & Details
-
----
-
-## Database Design
-
-### Main Entities
-- User
-- Book
-- BookCopy
-- Author
-- Category
-- Publisher
-- Member
-- BorrowRecord
-- AuditLog
-
-### Relationships
-- Book belongs to one Publisher
-- Book has many Authors
-- Book has many Categories
-- Book contains many Copies
-- Member borrows Book Copies
-
----
-
-## Running The Project
-
-### Requirements
-- Java 17+
-- Maven
-- PostgreSQL
-
-### Database Configuration
-Update your database credentials inside src/main/resources/application.properties:
-
-spring.datasource.url=jdbc:postgresql://localhost:5432/library_db
-spring.datasource.username=your_postgres_username
-spring.datasource.password=your_postgres_password
-spring.jpa.hibernate.ddl-auto=update
-
-### Database ERD
-The database entity relationship diagram:
-![ERD](docs/ERD.png)
-
-PDF version: [Download ERD PDF](docs/ERD.pdf)
-
-### Run Application
-Using Maven:
-mvn spring-boot:run
-
-Application runs on: http://localhost:8080
-
----
-
-## API Documentation & Testing
-
-### Swagger UI
-Access the interactive API documentation at:
-http://localhost:8080/swagger-ui/index.html
-
-### Postman Collection
-You can find the ready-to-import Postman Collection file in the project under:
-/postman/library_collection.json
-
-### Authentication Flow
-1. Register User: POST /auth/register (Set role to ADMIN, LIBRARIAN, or STAFF)
-2. Login: POST /auth/login
-3. Token: Copy the generated JWT token from the response.
-4. Authorize: Paste it into Swagger (Bearer Token) or let Postman handle it automatically.
-
----
-
-## Project Structure
+## 📂 Repository Structure
 
 src/main/java/com/library/librarymanagementsystem
 ├── controller
@@ -192,22 +79,77 @@ src/main/java/com/library/librarymanagementsystem
 
 ---
 
-## Architecture & Design Principles
+## 💡 System Assumptions
 
-The project follows a Layered Architecture:
-Controller Layer -> Service Layer -> Repository Layer -> Database
-
-### Applied Concepts
-- SOLID Principles
-- DTO Pattern (Data Transfer Object)
-- Repository Pattern
-- Dependency Injection
-- Clean Separation of Concerns
+- Each physical copy has a unique barcode.
+- A member may borrow multiple books simultaneously.
+- Only `AVAILABLE` copies can be borrowed.
+- `LOST` or `DAMAGED` copies cannot be borrowed.
+- Returning an already returned copy is rejected.
+- ISBN is unique per book edition.
 
 ---
 
-## Future Improvements
-- Pagination and Sorting
-- Advanced searching and filtering
-- Automated audit using AOP (Aspect-Oriented Programming)
-- Unit and Integration Testing (JUnit 5 & Mockito)
+## 🗄️ Database Design & ERD
+
+### Entity Relationships
+- **Book** ➔ Belongs to **Publisher** *(Many-to-One)*
+- **Book** ➔ Belongs to **Authors** & **Categories** *(Many-to-Many)*
+- **Book** ➔ Has multiple **Book Copies** *(One-to-Many)*
+- **Member** ➔ Has multiple **Borrow Records** *(One-to-Many)*
+
+### ERD Diagrams
+- **Image:** `docs/ERD.png`
+- **PDF Version:** `docs/ERD.pdf`
+
+---
+
+## 🚀 Getting Started
+
+### Prerequisites
+- Java 17 or higher
+- Maven 3.8+
+- PostgreSQL instance running locally or on cloud
+
+### Database Setup
+Update your configuration in `src/main/resources/application.properties`:
+
+spring.datasource.url=jdbc:postgresql://localhost:5432/library_db
+spring.datasource.username=your_postgres_username
+spring.datasource.password=your_postgres_password
+spring.jpa.hibernate.ddl-auto=update
+
+### Run Application
+
+Using Maven:
+mvn spring-boot:run
+
+The server will start at: http://localhost:8080
+
+---
+
+## 🧪 API Documentation & Postman Collection
+
+### 1. Interactive Swagger UI
+Explore and test endpoints live at:  
+http://localhost:8080/swagger-ui/index.html
+
+### 2. Ready-to-Use Postman Collection
+A pre-configured Postman collection containing all updated API requests, environment variables (`{{baseUrl}}`), and auto-saving JWT Token scripts is included in the project:
+
+📁 **Location in Repository:**  
+`postman/library_collection.json`
+
+#### How to use in Postman:
+1. Open Postman ➔ Click **Import**.
+2. Select the `postman/library_collection.json` file from your local repository folder.
+3. Run **Register User** & **Login User** under the `Authentication` folder.
+4. The JWT Token will automatically populate in your collection variables and authenticate subsequent requests!
+
+---
+
+## 🔮 Future Enhancements
+- Pagination, Sorting, and Filtering support on List endpoints.
+- Automated Audit Logging using Spring AOP (Aspect-Oriented Programming).
+- Comprehensive Unit & Integration Test coverage using JUnit 5 & Mockito.
+- Automated email reminders for overdue books.
