@@ -116,7 +116,7 @@ public class BorrowRecordServiceImpl implements BorrowRecordService {
 
 
         BorrowRecord borrowRecord =
-                borrowRecordRepository.findById(id)
+                borrowRecordRepository.findBorrowRecordById(id)
                         .orElseThrow(() ->
                                 new ResourceNotFoundException(
                                         "Borrow record not found with id: "
@@ -194,7 +194,7 @@ public class BorrowRecordServiceImpl implements BorrowRecordService {
 
 
         BorrowRecord borrowRecord =
-                borrowRecordRepository.findById(id)
+                borrowRecordRepository.findBorrowRecordById(id)
                         .orElseThrow(() ->
                                 new ResourceNotFoundException(
                                         "Borrow record not found with id: "

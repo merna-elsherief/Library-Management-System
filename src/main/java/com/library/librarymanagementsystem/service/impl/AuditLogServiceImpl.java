@@ -11,6 +11,7 @@ import com.library.librarymanagementsystem.repository.UserRepository;
 import com.library.librarymanagementsystem.service.AuditLogService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -18,6 +19,7 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
+@Transactional
 public class AuditLogServiceImpl implements AuditLogService {
 
 

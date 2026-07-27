@@ -30,7 +30,7 @@ public class BookCopy extends SoftDeleteEntity {
     private BookCopyStatus status;
 
 
-    @ManyToOne(fetch = FetchType.EAGER, optional = false)
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "book_id", nullable = false)
     private Book book;
 
